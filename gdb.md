@@ -21,7 +21,7 @@ we can open it in Gnu Debugger (gdb)
 The first gdb feature we'll use is the break command
 
 setting a breakpoint means the program pauses before executing the instruction at that location 
-for example `break main` tells gdb to sotp when the program reaches the beginnging of main
+for example `break main` tells gdb to stop when the program reaches the beginning of main
 we can also set a breakpoint at a specific instruction address:
 `break *0xADDR` this stops gdb before we reach an addr
 
@@ -79,10 +79,12 @@ at the `puts` breakpoint:
 ```
 set $replacement = (char *) strdup("goodbye world")
 ```
+note: `strdup()` allocates memory using the debugged program's allocator
+this usually works on linux with dynamically linked programs  
 
 next, redirect the first argument to our replacement string:
 ```
-set $rdi = (signed long) $replacement
+set $rdi = $replacement
 ```
 
 Continue execution:
@@ -114,8 +116,12 @@ int main(){
   return 0;
 }
 ```
-the goal is obviously to modify secret_var to any nonzero vale to win
+the goal is obviously to modify secret_var to any nonzero value to win
 
+let's compile it with `gcc -O0 game.c -o game`, because `-O0` disables
+optimizations, in this program there's a chance the compiler realizes
+that the intended function of the program is to print "you lose :(" every time
+& that "you won :)" cannot be reached normally, so disabaling optimization (we're really setting optimization to it's lowest level, which is zero) let's use ensure functionality is unchanged 
 
 we go through all the gdb boiler plate
 ```
@@ -127,9 +133,9 @@ run
 
 Then we use gdb's disassembler again
 ```
-disassmble main
+disassemble main
 ```
-It should ouput the assembly, something similar to:
+It should output the assembly, something similar to:
 ```asm
 push   rbp
 mov    rbp,rsp
@@ -150,17 +156,17 @@ ret
 ```
 Here's what matters:
 `mov [rbp-0x4],0x0` -> initializes secret_var to zero
-`cmp [rdp-0x4],0x0` -> compares secret_var to zero (`if (secret_var == 0)`)
+`cmp [rbp-0x4],0x0` -> compares secret_var to zero (`if (secret_var == 0)`)
 `jne` -> jump (if) not equal, jumps to the `else` branch if values aren't equal
 
 ### finding the variable in memory
 
 in our disassembly, secret var is stored at `[rbp-0x4]`
-this means our address is four bytes below the adress stored in rbp
+this means our address is four bytes below the address stored in rbp
 
 we want to stop execution before the comparison happens, 
 so we have to look for where the comparison happens `cmp`
-in the earlier example, that addr was `0x0000555555555148`
+in the earlier example, my addr was `0x0000555555555148` (it's different every time you run it)
 
 so we set a breakpoint there
 ```
@@ -170,7 +176,7 @@ continue
 
 let's inspect the var
 ```
-x/wd $rdp-4  
+x/wd $rbp-4  
 ```
 we use x/wd because `w` = word(4 bytes) `d` = signed decimal
 because we want a decimal value but we're looking for a number not a string like earlier
@@ -195,7 +201,7 @@ we can verify with:
 (gdb) x/wd $rbp-4
 0x7fffffffe37c:	1  
 ```
-& then continue it's execution
+& then continue its execution
 it should print
 ```
 you won :)  
