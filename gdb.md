@@ -51,7 +51,7 @@ call   0x1030 <puts@plt>
 ```
 this can happen because the compiler recognizes that we're simply outputing a string
 to std output with a newline(\n), if we did anything like 
-`printf(%s, string)` or  `printf("hello world") // no newline` 
+`printf("%s", string)` or any other printf specific features
 it would remain printf 
 
 since our program calls puts, we can set a breakpoint there:
@@ -79,8 +79,7 @@ at the `puts` breakpoint:
 ```
 set $replacement = (char *) strdup("goodbye world")
 ```
-note: `strdup()` allocates memory using the debugged program's allocator
-this usually works on linux with dynamically linked programs  
+note: `strdup()` allocates memory in the debugged process using it's C library allocator. this generally works with dynamically linked linux programs. also, strdup is a posix function not ISO standard c. 
 
 next, redirect the first argument to our replacement string:
 ```
@@ -121,7 +120,7 @@ the goal is obviously to modify secret_var to any nonzero value to win
 let's compile it with `gcc -O0 game.c -o game`, because `-O0` disables
 optimizations, in this program there's a chance the compiler realizes
 that the intended function of the program is to print "you lose :(" every time
-& that "you won :)" cannot be reached normally, so disabaling optimization (we're really setting optimization to it's lowest level, which is zero) let's use ensure functionality is unchanged 
+& that "you won :)" cannot be reached normally, so disabling optimization (we're really setting optimization to its lowest level, which is zero) let's us ensure functionality is unchanged 
 
 we go through all the gdb boiler plate
 ```
@@ -161,7 +160,7 @@ Here's what matters:
 
 ### finding the variable in memory
 
-in our disassembly, secret var is stored at `[rbp-0x4]`
+in our disassembly, secret_var is stored at `[rbp-0x4]` (in this example)
 this means our address is four bytes below the address stored in rbp
 
 we want to stop execution before the comparison happens, 
