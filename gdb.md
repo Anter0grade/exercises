@@ -1,5 +1,7 @@
 # Modifying Variables in gdb
 
+beginner runtime memory modification in gdb
+
 let's take a simple program
 ```c
 #include <stdio.h>
@@ -120,7 +122,7 @@ the goal is obviously to modify secret_var to any nonzero value to win
 let's compile it with `gcc -O0 game.c -o game`, because `-O0` disables
 optimizations, in this program there's a chance the compiler realizes
 that the intended function of the program is to print "you lose :(" every time
-& that "you won :)" cannot be reached normally, so disabling optimization (we're really setting optimization to its lowest level, which is zero) let's us ensure functionality is unchanged 
+& that "you won :)" cannot be reached normally, so disabling optimization (we're really setting optimization to its lowest level, which is zero) let's us keep that functionality 
 
 we go through all the gdb boiler plate
 ```
