@@ -62,10 +62,29 @@ void display_root(std::complex<double> root) {
 int main() {
     double a, b, c;
 
-    // 6x^2 + 3x + 4 two complex roots
-    a = 6;
-    b = 3;
-    c = 4;
+    /*
+    test cases: 
+    input: 6x^2 + 3x + 4 = 0
+        root 1: -0.2500 + 0.7773i
+        root 2: -0.2500 - 0.7773i
+        vertex: (-0.2500, 3.6250)
+        axis of symmetry: x = -0.2500
+    input: x^2 -5x + 6 = 0
+        root 1: 3.0000
+        root 2: 2.0000
+        vertex: (2.5000, -0.2500)
+        axis of symmetry: x = 2.5000
+
+    input: x^2 - 9 = 0
+        root 1: 3.0000
+        root 2: -3.0000
+        vertex: (-0.0000, -9.0000)
+        axis of symmetry: x = -0.0000
+    */
+
+    a = 1;
+    b = 0;
+    c = -9;
 
     quadratic_solution result = solve_quadratic(a, b, c);
 
@@ -77,6 +96,7 @@ int main() {
 
     std::cout << std::fixed << std::setprecision(4);
 
+    std::cout << "\n" << a << "x^2 + " << b << "x + " << c<< std::endl;
     std::cout << "\nroot 1: ";
     display_root(result.x1);
 
