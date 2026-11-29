@@ -3,6 +3,17 @@
 #include <cstdlib>
 #include <ctime>
 
+/*
+>start from the rightmost digit (excluding the check digit)
+>if the doubled value is >= 10, subtract 9
+>leave all alternating digits unchanged
+>calculate the sum of all transformed digits
+
+formula:
+f(x) = 2x     if 2x < 10
+f(x) = 2x - 9 if 2x >= 10
+*/
+
 bool luhn_check(std::string card_number) {
     int sum = 0;
     bool double_digit = false;

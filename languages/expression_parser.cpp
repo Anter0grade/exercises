@@ -8,8 +8,27 @@
 #include <iomanip>
 #include <fstream>
 
-// 2nd version, add AST & ex^ponent, include file input
+/*
+program architechture:
 
+1. tokenization
+converts character sequence into individual tokens 
+representing numbers & operators
+
+2. parsing
+analyze token order & constructs an AST 
+according to operator precedence & asscociativity
+
+3. AST
+represents the expression as a hierarchical tree of 
+numerical values & binary operators 
+
+4. evaluation
+recursively traverses the AST & calculates the resulting numberical value
+
+6. memory management
+recursively releases dynamically allocated AST nodes after evaluation 
+*/
 std::string rm_whitespace(std::string s) {
   s.erase(
     std::remove_if(s.begin(), s.end(),
