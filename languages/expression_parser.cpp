@@ -29,6 +29,7 @@ recursively traverses the AST & calculates the resulting numberical value
 6. memory management
 recursively releases dynamically allocated AST nodes after evaluation 
 */
+
 std::string rm_whitespace(std::string s) {
   s.erase(
     std::remove_if(s.begin(), s.end(),
