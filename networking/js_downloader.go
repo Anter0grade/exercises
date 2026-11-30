@@ -16,79 +16,32 @@ import (
 	"time"
 )
 
+/*
+extracts js file url's from the html:
+	fetches webpage html using http get request 
+	& uses regex to locate <script src="...">
+
+resolves relative url's into absolute url's:
+	uses go's net/url pckge to parse script references 
+	& convert relative paths into absolute url's based on the target website
+
+removes duplicate references:
+	stores discovered url's in a go map to ensure each unique
+	js url is processed once
+
+downloads the discovered files concurrently using go goroutines:
+	uses goroutines to download multiple js files simultaneously
+	with a sync.WaitGroup to track when all downloads are complete 
+
+Saves the downloaded files into a downloaded_js directory:
+	uses go's os & io packages to create the output directory 
+	& write each downloaded response to a local file, handling filename
+	conflicts automatically
+*/
+
 const outputDir = "downloaded_js"
 
-func main() {
-	// Check if a URL argument was provided
-	if len(os.Args) < 2 {
-		fmt.Printf("Usage: %s <target-url>\n", os.Args[0])
-		fmt.Println("Example: go run js_downloader.go https://example.com")
-		os.Exit(1)
-	}
-
-	targetURL := os.Args[1]
-
-	fmt.Printf("fetching html from: %s\n", targetURL)
-
-	// 1. Fetch the main webpage
-	client := &http.Client{Timeout: 15 * time.Second}
-	req, err := http.NewRequest("GET", targetURL, nil)
-	if err != nil {
-		fmt.Printf("Error creating request: %v\n", err)
-		return
-	}
-	req.Header.Set("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) GoDownloader")
-
-	resp, err := client.Do(req)
-	if err != nil {
-		fmt.Printf("Error fetching URL: %v\n", err)
-		return
-	}
-	defer resp.Body.Close()
-
-	bodyBytes, err := io.ReadAll(resp.Body)
-	if err != nil {
-		fmt.Printf("Error reading response body: %v\n", err)
-		return
-	}
-	htmlContent := string(bodyBytes)
-
-	// 2. Parse script URLs using standard library regex
-	parsedBase, err := url.Parse(targetURL)
-	if err != nil {
-		fmt.Printf("Invalid base URL: %v\n", err)
-		return
-	}
-
-	scriptURLs := extractScriptSources(htmlContent, parsedBase)
-	if len(scriptURLs) == 0 {
-		fmt.Println("No JavaScript files found in the static HTML.")
-		return
-	}
-
-	fmt.Printf("Found %d unique JavaScript files. Downloading...\n", len(scriptURLs))
-
-	// 3. Create output directory
-	if err := os.MkdirAll(outputDir, 0755); err != nil {
-		fmt.Printf("Error creating directory: %v\n", err)
-		return
-	}
-
-	// 4. Download scripts concurrently
-	var wg sync.WaitGroup
-	for _, rawURL := range scriptURLs {
-		wg.Add(1)
-		go func(fileURL string) {
-			defer wg.Done()
-			downloadFile(client, fileURL)
-		}(rawURL)
-	}
-	wg.Wait()
-
-	fmt.Printf("\nDone! Files saved to ./%s/\n", outputDir)
-}
-
-// extractScriptSources searches for <script src="..."> tags and normalizes URLs
+// extractScriptSources searches for <script src="..."> tags & normalizes url's
 func extractScriptSources(html string, baseURL *url.URL) []string {
 	re := regexp.MustCompile(`(?i)<script[^>]+src\s*=\s*["']([^"']+)["']`)
 	matches := re.FindAllStringSubmatch(html, -1)
@@ -174,4 +127,74 @@ func downloadFile(client *http.Client, fileURL string) {
 func fileExists(path string) bool {
 	_, err := os.Stat(path)
 	return err == nil
+}
+
+func main() {
+	// Check if a url argument was provided
+	if len(os.Args) < 2 {
+		fmt.Printf("Usage: %s <target-url>\n", os.Args[0])
+		fmt.Println("Example: go run js_downloader.go https://example.com")
+		os.Exit(1)
+	}
+
+	targetURL := os.Args[1]
+
+	fmt.Printf("fetching html from: %s\n", targetURL)
+
+	// fetch the main webpage
+	client := &http.Client{Timeout: 15 * time.Second}
+	req, err := http.NewRequest("GET", targetURL, nil)
+	if err != nil {
+		fmt.Printf("Error creating request: %v\n", err)
+		return
+	}
+	req.Header.Set("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) GoDownloader")
+
+	resp, err := client.Do(req)
+	if err != nil {
+		fmt.Printf("Error fetching URL: %v\n", err)
+		return
+	}
+	defer resp.Body.Close()
+
+	bodyBytes, err := io.ReadAll(resp.Body)
+	if err != nil {
+		fmt.Printf("Error reading response body: %v\n", err)
+		return
+	}
+	htmlContent := string(bodyBytes)
+
+	// parse script url's using std lib regex
+	parsedBase, err := url.Parse(targetURL)
+	if err != nil {
+		fmt.Printf("Invalid base URL: %v\n", err)
+		return
+	}
+
+	scriptURLs := extractScriptSources(htmlContent, parsedBase)
+	if len(scriptURLs) == 0 {
+		fmt.Println("No JavaScript files found in the static HTML.")
+		return
+	}
+
+	fmt.Printf("Found %d unique JavaScript files. Downloading...\n", len(scriptURLs))
+
+	// create output directory
+	if err := os.MkdirAll(outputDir, 0755); err != nil {
+		fmt.Printf("Error creating directory: %v\n", err)
+		return
+	}
+
+	// download scripts concurrently
+	var wg sync.WaitGroup
+	for _, rawURL := range scriptURLs {
+		wg.Add(1)
+		go func(fileURL string) {
+			defer wg.Done()
+			downloadFile(client, fileURL)
+		}(rawURL)
+	}
+	wg.Wait()
+
+	fmt.Printf("\nDone! Files saved to ./%s/\n", outputDir)
 }
