@@ -33,13 +33,11 @@ downloads the discovered files concurrently using go goroutines:
 	uses goroutines to download multiple js files simultaneously
 	with a sync.WaitGroup to track when all downloads are complete 
 
-Saves the downloaded files into a downloaded_js directory:
+Saves the downloaded files into a example.com_js directory:
 	uses go's os & io packages to create the output directory 
 	& write each downloaded response to a local file, handling filename
 	conflicts automatically
 */
-
-const outputDir = "downloaded_js"
 
 // extractScriptSources searches for <script src="..."> tags & normalizes url's
 func extractScriptSources(html string, baseURL *url.URL) []string {
@@ -70,7 +68,7 @@ func extractScriptSources(html string, baseURL *url.URL) []string {
 }
 
 // downloadFile downloads an individual script and writes it to disk
-func downloadFile(client *http.Client, fileURL string) {
+func downloadFile(client *http.Client, fileURL string, outputDir string) {
 	req, err := http.NewRequest("GET", fileURL, nil)
 	if err != nil {
 		fmt.Printf("[ERROR] %s: %v\n", fileURL, err)
@@ -84,6 +82,11 @@ func downloadFile(client *http.Client, fileURL string) {
 		return
 	}
 	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusOK {
+		fmt.Printf("HTTP Error: %d\n", resp.StatusCode)
+		return
+	}
 
 	if resp.StatusCode != http.StatusOK {
 		fmt.Printf("[HTTP %d] %s\n", resp.StatusCode, fileURL)
@@ -139,6 +142,14 @@ func main() {
 
 	targetURL := os.Args[1]
 
+	parsedBase, err := url.Parse(targetURL)
+	if err != nil {
+		fmt.Printf("Invalid URL: %v\n", err)
+		return
+	}
+
+	outputDir := parsedBase.Hostname() + "_js"
+
 	fmt.Printf("fetching html from: %s\n", targetURL)
 
 	// fetch the main webpage
@@ -165,12 +176,6 @@ func main() {
 	htmlContent := string(bodyBytes)
 
 	// parse script url's using std lib regex
-	parsedBase, err := url.Parse(targetURL)
-	if err != nil {
-		fmt.Printf("Invalid base URL: %v\n", err)
-		return
-	}
-
 	scriptURLs := extractScriptSources(htmlContent, parsedBase)
 	if len(scriptURLs) == 0 {
 		fmt.Println("No JavaScript files found in the static HTML.")
@@ -191,7 +196,7 @@ func main() {
 		wg.Add(1)
 		go func(fileURL string) {
 			defer wg.Done()
-			downloadFile(client, fileURL)
+			downloadFile(client, fileURL, outputDir)
 		}(rawURL)
 	}
 	wg.Wait()
