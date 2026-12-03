@@ -47,10 +47,10 @@ public:
         int choice;
 
         std::cout << "\nChoose your attack:\n";
-        std::cout << "1. Light attack (5-15 damage)\n";
-        std::cout << "2. Heavy attack (15-30 damage)\n";
-        std::cout << "3. Special attack (10-40 damage)\n";
-        std::cout << "> ";
+        std::cout << "1) light attack (5-15 damage)\n";
+        std::cout << "2) heavy attack (15-30 damage)\n";
+        std::cout << "3) special attack (10-40 damage)\n";
+        std::cout << ">:";
 
         std::cin >> choice;
 
@@ -96,7 +96,7 @@ int main() {
     Player player;
     Enemy enemy;
 
-    std::cout << "===== BATTLE =====\n";
+    std::cout << "===== Battle =====\n";
     std::cout << "Your health: " << player.getHealth() << '\n';
     std::cout << "Enemy health: " << enemy.getHealth() << '\n';
 
@@ -115,12 +115,12 @@ int main() {
         std::cout << "Enemy health: " << enemy.getHealth() << '\n';
     }
 
-    std::cout << "\n===== RESULT =====\n";
+    std::cout << "\n======== Result ========\n";
 
     if (player.isAlive()) {
-        std::cout << "YOU WIN!\n";
+        std::cout << "you WIN!\n";
     } else {
-        std::cout << "YOU LOSE!\n";
+        std::cout << "you lose:(\n";
     }
 
     return 0;
