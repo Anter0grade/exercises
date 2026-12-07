@@ -326,9 +326,9 @@ int main() {
             1.0 / 255.0
         );
 
-        // ------------------------------------------------
+        
         // Define algorithm parameters
-        // ------------------------------------------------
+        
 
         double alpha = 2.0;
         double beta = 0.02;
@@ -338,9 +338,9 @@ int main() {
         int u_iterations = 40;
         int v_iterations = 40;
 
-        // ------------------------------------------------
+        
         // Initialize u and v
-        // ------------------------------------------------
+        
 
         cv::Mat u = f.clone();
 
@@ -350,9 +350,9 @@ int main() {
             cv::Scalar(1.0)
         );
 
-        // ------------------------------------------------
+        
         // Run Ambrosio-Tortorelli
-        // ------------------------------------------------
+        
 
         std::cout
             << "\nStarting Ambrosio-Tortorelli...\n\n";
@@ -369,9 +369,9 @@ int main() {
             v_iterations
         );
 
-        // ------------------------------------------------
+        
         // Generate output images
-        // ------------------------------------------------
+        
 
         cv::Mat segmented =
             convert_to_display(u);
@@ -382,9 +382,9 @@ int main() {
         cv::Mat edges =
             compute_edge_image(v);
 
-        // ------------------------------------------------
+        
         // Save results
-        // ------------------------------------------------
+        
 
         cv::imwrite(
             "segmented.png",
@@ -401,9 +401,9 @@ int main() {
             edges
         );
 
-        // ------------------------------------------------
+        
         // Display results
-        // ------------------------------------------------
+        
 
         cv::imshow(
             "Original Image",
